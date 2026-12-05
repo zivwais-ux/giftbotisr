@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildRequestParams,
   collectRows,
+  passesFilters,
   parseProductQueryResponse,
   queryProducts,
   signRequest,
@@ -126,5 +127,27 @@ describe("AliExpress → catalog rows", () => {
     expect(rows).toHaveLength(1); // same product in query a and c: first wins
     expect(rows[0]!.interests).toBe("coffee");
     expect(errors).toEqual(["b:AliExpress API error: boom (code 1)"]);
+  });
+});
+
+describe("AliExpress result filters", () => {
+  const p = (title: string, price: string) => ({ product_title: title, target_sale_price: price });
+
+  it("enforces the price cap on results even if the API ignored it", () => {
+    const entry = { keywords: "x", maxPrice: 65 };
+    expect(passesFilters(p("Nice mug", "64.99"), entry)).toBe(true);
+    expect(passesFilters(p("Nice mug", "65"), entry)).toBe(true);
+    expect(passesFilters(p("Nice mug", "65.01"), entry)).toBe(false);
+    expect(passesFilters(p("Nice mug", "121.29"), entry)).toBe(false);
+  });
+
+  it("drops unusable prices and gift-unfriendly titles, with per-query extras", () => {
+    const entry = { keywords: "x", excludeWords: ["keychain"] };
+    expect(passesFilters(p("Mug", ""), entry)).toBe(false);
+    expect(passesFilters(p("Mug", "0"), entry)).toBe(false);
+    expect(passesFilters(p("Halloween Pumpkin Mug", "10"), entry)).toBe(false);
+    expect(passesFilters(p("Anime Keychain", "5"), entry)).toBe(false);
+    expect(passesFilters(p("Coffee Keychain", "5"), entry)).toBe(false);
+    expect(passesFilters(p("Ceramic Coffee Mug", "5"), entry)).toBe(true);
   });
 });

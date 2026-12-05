@@ -1,10 +1,264 @@
 [
-  { "keywords": "coffee gift set", "interests": ["coffee"], "occasions": ["birthday", "housewarming", "thank_you"], "limit": 20 },
-  { "keywords": "kitchen gadgets", "interests": ["cooking"], "occasions": ["housewarming", "thank_you"], "limit": 20 },
-  { "keywords": "camping outdoor gear", "interests": ["hiking"], "occasions": ["birthday"], "limit": 20 },
-  { "keywords": "yoga fitness accessories", "interests": ["fitness"], "occasions": ["birthday"], "limit": 20 },
-  { "keywords": "board game puzzle", "interests": ["gaming"], "occasions": ["birthday", "holiday"], "limit": 20 },
-  { "keywords": "bluetooth speaker headphones", "interests": ["music"], "occasions": ["birthday"], "limit": 20 },
-  { "keywords": "plant pots gardening", "interests": ["gardening"], "occasions": ["housewarming"], "limit": 20 },
-  { "keywords": "photo frame album", "interests": ["photography"], "occasions": ["birthday", "anniversary"], "limit": 20 }
+  {
+    "keywords": "coffee mug gift set",
+    "interests": [
+      "coffee"
+    ],
+    "occasions": [
+      "birthday",
+      "housewarming",
+      "thank_you"
+    ],
+    "limit": 10,
+    "maxPrice": 65
+  },
+  {
+    "keywords": "manual coffee grinder",
+    "interests": [
+      "coffee"
+    ],
+    "occasions": [
+      "birthday",
+      "housewarming"
+    ],
+    "limit": 10,
+    "maxPrice": 65
+  },
+  {
+    "keywords": "milk frother",
+    "interests": [
+      "coffee"
+    ],
+    "occasions": [
+      "birthday",
+      "housewarming",
+      "thank_you"
+    ],
+    "limit": 10,
+    "maxPrice": 65
+  },
+  {
+    "keywords": "kitchen knife set",
+    "interests": [
+      "cooking"
+    ],
+    "occasions": [
+      "housewarming",
+      "wedding"
+    ],
+    "limit": 10,
+    "maxPrice": 65
+  },
+  {
+    "keywords": "silicone baking set",
+    "interests": [
+      "cooking"
+    ],
+    "occasions": [
+      "housewarming",
+      "thank_you"
+    ],
+    "limit": 10,
+    "maxPrice": 65
+  },
+  {
+    "keywords": "spice jar rack",
+    "interests": [
+      "cooking"
+    ],
+    "occasions": [
+      "housewarming"
+    ],
+    "limit": 10,
+    "maxPrice": 65
+  },
+  {
+    "keywords": "camping lantern",
+    "interests": [
+      "hiking"
+    ],
+    "occasions": [
+      "birthday"
+    ],
+    "limit": 10,
+    "maxPrice": 65
+  },
+  {
+    "keywords": "insulated water bottle",
+    "interests": [
+      "hiking",
+      "fitness"
+    ],
+    "occasions": [
+      "birthday",
+      "thank_you"
+    ],
+    "limit": 10,
+    "maxPrice": 65
+  },
+  {
+    "keywords": "hiking backpack",
+    "interests": [
+      "hiking"
+    ],
+    "occasions": [
+      "birthday"
+    ],
+    "limit": 10,
+    "maxPrice": 65
+  },
+  {
+    "keywords": "yoga mat",
+    "interests": [
+      "fitness"
+    ],
+    "occasions": [
+      "birthday"
+    ],
+    "limit": 10,
+    "maxPrice": 65
+  },
+  {
+    "keywords": "resistance bands set",
+    "interests": [
+      "fitness"
+    ],
+    "occasions": [
+      "birthday"
+    ],
+    "limit": 10,
+    "maxPrice": 65
+  },
+  {
+    "keywords": "board game family",
+    "interests": [
+      "gaming"
+    ],
+    "occasions": [
+      "birthday",
+      "holiday"
+    ],
+    "limit": 10,
+    "maxPrice": 65
+  },
+  {
+    "keywords": "jigsaw puzzle 1000 pieces",
+    "interests": [
+      "gaming"
+    ],
+    "occasions": [
+      "birthday",
+      "holiday"
+    ],
+    "limit": 10,
+    "maxPrice": 65
+  },
+  {
+    "keywords": "chess set wooden",
+    "interests": [
+      "gaming"
+    ],
+    "occasions": [
+      "birthday",
+      "holiday"
+    ],
+    "limit": 10,
+    "maxPrice": 65
+  },
+  {
+    "keywords": "bluetooth speaker portable",
+    "interests": [
+      "music"
+    ],
+    "occasions": [
+      "birthday"
+    ],
+    "limit": 10,
+    "maxPrice": 65
+  },
+  {
+    "keywords": "wireless earbuds",
+    "interests": [
+      "music"
+    ],
+    "occasions": [
+      "birthday"
+    ],
+    "limit": 10,
+    "maxPrice": 65
+  },
+  {
+    "keywords": "indoor plant pot",
+    "interests": [
+      "gardening"
+    ],
+    "occasions": [
+      "housewarming",
+      "birthday"
+    ],
+    "limit": 10,
+    "maxPrice": 65
+  },
+  {
+    "keywords": "garden tools set",
+    "interests": [
+      "gardening"
+    ],
+    "occasions": [
+      "birthday",
+      "housewarming"
+    ],
+    "limit": 10,
+    "maxPrice": 65
+  },
+  {
+    "keywords": "photo frame collage",
+    "interests": [
+      "photography"
+    ],
+    "occasions": [
+      "birthday",
+      "anniversary",
+      "housewarming"
+    ],
+    "limit": 10,
+    "maxPrice": 65
+  },
+  {
+    "keywords": "photo album scrapbook",
+    "interests": [
+      "photography"
+    ],
+    "occasions": [
+      "birthday",
+      "anniversary"
+    ],
+    "limit": 10,
+    "maxPrice": 65
+  },
+  {
+    "keywords": "notebook journal planner",
+    "interests": [
+      "reading"
+    ],
+    "occasions": [
+      "birthday",
+      "thank_you",
+      "graduation"
+    ],
+    "limit": 10,
+    "maxPrice": 65
+  },
+  {
+    "keywords": "book reading light",
+    "interests": [
+      "reading"
+    ],
+    "occasions": [
+      "birthday",
+      "thank_you"
+    ],
+    "limit": 10,
+    "maxPrice": 65
+  }
 ]

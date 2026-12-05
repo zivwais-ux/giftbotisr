@@ -112,7 +112,23 @@ export interface QueryPlanEntry {
   /** How many products to take for this query (max 50). */
   limit?: number;
   minPrice?: number;
+  /** Highest price in USD. Enforced in the request AND again on the results. */
   maxPrice?: number;
+  /** Extra title words to drop, on top of DEFAULT_EXCLUDE_WORDS. */
+  excludeWords?: string[];
+}
+
+/** Words that mark a result as not a gift for most people (fan merchandise, costumes, seasonal items). Matched in titles. */
+export const DEFAULT_EXCLUDE_WORDS = ["halloween", "cosplay", "anime", "deepspace", "pumpkin", "costume", "adult toy"];
+
+/** The price/keyword rules applied to results, independent of what the API honoured. */
+export function passesFilters(p: AliExpressProduct, entry: QueryPlanEntry): boolean {
+  const price = Number(p.target_sale_price);
+  if (!Number.isFinite(price) || price <= 0) return false;
+  if (entry.maxPrice !== undefined && price > entry.maxPrice) return false;
+  if (entry.minPrice !== undefined && price < entry.minPrice) return false;
+  const title = (p.product_title ?? "").toLowerCase();
+  return ![...DEFAULT_EXCLUDE_WORDS, ...(entry.excludeWords ?? [])].some((w) => title.includes(w.toLowerCase()));
 }
 
 /** API product → a row in the same shape the CSV/XML importer reads, so validation and tagging are shared. */
@@ -150,6 +166,7 @@ export async function collectRows(
         maxPrice: entry.maxPrice,
       });
       for (const p of products) {
+        if (!passesFilters(p, entry)) continue;
         const row = toFeedRow(p, entry);
         if (row.id && !rows.has(row.id)) rows.set(row.id, row); // first query wins on duplicates
       }
