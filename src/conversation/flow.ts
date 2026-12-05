@@ -114,7 +114,7 @@ export function handleInput(state: ConversationState, content: InboundContent, n
 /** Builds the reply after the engine ran for a `recommend` effect. */
 export function afterRecommendation(
   state: ConversationState,
-  run: { mode: RecommendMode; result: RecommendationResult; sessionId: string },
+  run: { mode: RecommendMode; result: RecommendationResult; sessionId: string; links?: readonly string[] },
 ): FlowOutput {
   const { result } = run;
   if (result.recommendations.length === 0) {
@@ -133,7 +133,7 @@ export function afterRecommendation(
     resultsShown: true,
     lastSessionId: run.sessionId,
   };
-  return { state: nextState, messages: renderResults(result.recommendations, run.mode, resultActions()) };
+  return { state: nextState, messages: renderResults(result.recommendations, run.mode, resultActions(), run.links) };
 }
 
 // ---------------------------------------------------------------------------

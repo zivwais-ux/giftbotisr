@@ -121,6 +121,7 @@ export interface AnalyticsEvent {
   userId?: string;
   conversationId?: string;
   sessionId?: string;
+  recommendationItemId?: string;
   /** Never include personal data (phone numbers, message text). */
   properties?: Record<string, unknown>;
   occurredAt: Date;
@@ -128,13 +129,14 @@ export interface AnalyticsEvent {
 
 export async function recordEvent(tx: Queryable, event: AnalyticsEvent): Promise<void> {
   await tx.query(
-    `insert into public.analytics_events (event_type, user_id, conversation_id, session_id, properties, occurred_at)
-     values ($1, $2, $3, $4, $5, $6)`,
+    `insert into public.analytics_events (event_type, user_id, conversation_id, session_id, recommendation_item_id, properties, occurred_at)
+     values ($1, $2, $3, $4, $5, $6, $7)`,
     [
       event.type,
       event.userId ?? null,
       event.conversationId ?? null,
       event.sessionId ?? null,
+      event.recommendationItemId ?? null,
       JSON.stringify(event.properties ?? {}),
       event.occurredAt,
     ],

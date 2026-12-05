@@ -28,9 +28,11 @@ export function renderResults(
   recommendations: Recommendation[],
   mode: keyof typeof HEADERS,
   actions: ChoiceOption[],
+  /** Click-tracking links, parallel to `recommendations`. Missing entries fall back to the direct link. */
+  links: readonly (string | undefined)[] = [],
 ): OutboundMessage[] {
   const messages: OutboundMessage[] = [{ type: "text", body: HEADERS[mode](recommendations.length) }];
-  for (const rec of recommendations) messages.push(renderProduct(rec));
+  recommendations.forEach((rec, i) => messages.push(renderProduct(rec, links[i])));
 
   const footer = [PRICE_NOTICE];
   if (recommendations.some((r) => r.product.affiliateUrl)) footer.push(DISCLOSURE);
@@ -39,7 +41,7 @@ export function renderResults(
   return messages;
 }
 
-export function renderProduct(rec: Recommendation): OutboundMessage {
+export function renderProduct(rec: Recommendation, trackedLink?: string): OutboundMessage {
   const { product } = rec;
   const shown = rec.priceInBudgetCurrency;
   let priceLine = `💰 ${formatMoney(shown.amount, shown.currency)}`;
@@ -48,7 +50,7 @@ export function renderProduct(rec: Recommendation): OutboundMessage {
   }
 
   const notes = rec.warnings.map((w) => WARNING_TEXT[w]).filter((n): n is string => Boolean(n));
-  const link = `🛒 ${product.affiliateUrl ?? product.productUrl}`;
+  const link = `🛒 ${trackedLink ?? product.affiliateUrl ?? product.productUrl}`;
   const head = [`*${rec.rank}. ${product.name}*`, priceLine, `✨ ${explain(rec)}`];
   const tail = [link, ...notes];
 

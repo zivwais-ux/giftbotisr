@@ -26,6 +26,8 @@ export interface ConversationDeps {
   engineOptions?: Partial<EngineOptions>;
   /** A conversation idle longer than this is closed and the next message starts a new one. */
   inactivityTimeoutMs?: number;
+  /** When set (https, no trailing slash), product links go through <base>/r/<item id> so clicks are counted. */
+  trackingBaseUrl?: string;
 }
 
 export const DEFAULT_INACTIVITY_TIMEOUT_MS = 24 * 60 * 60 * 1000;
@@ -126,7 +128,9 @@ async function recommendAndSave(
     conversationId,
     userId: ctx.userId,
   });
-  const reply = afterRecommendation(out.state, { mode: effect.mode, result: run.result, sessionId: run.sessionId });
+  const base = ctx.deps.trackingBaseUrl;
+  const links = base ? run.itemIds.map((id) => `${base}/r/${id}`) : undefined;
+  const reply = afterRecommendation(out.state, { mode: effect.mode, result: run.result, sessionId: run.sessionId, links });
   const count = run.result.recommendations.length;
 
   await recordEvent(ctx.tx, {

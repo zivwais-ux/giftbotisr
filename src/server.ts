@@ -4,6 +4,7 @@ import { diagnoseWhatsApp } from "./channels/whatsapp/diagnose.js";
 import { createWhatsAppClient } from "./channels/whatsapp/client.js";
 import { loadConfig, loadDotEnv, type Config } from "./config.js";
 import { createPgDatabase, type Database } from "./db/database.js";
+import { handleClick } from "./db/click-repository.js";
 import { getDatabaseStatus } from "./db/status.js";
 import { consoleLogger as logger } from "./logger.js";
 import { handleInboundMessage } from "./services/conversation-service.js";
@@ -50,6 +51,7 @@ function buildDeps(cfg: Config): AppDeps {
   if (cfg.allowSampleProducts) logger.log("warn", "sample_products.enabled");
 
   return {
+    resolveClick: (itemId, userAgent) => handleClick(database, itemId, userAgent),
     whatsapp: {
       verifyToken: cfg.whatsapp.verifyToken,
       appSecret: cfg.whatsapp.appSecret,
@@ -59,6 +61,7 @@ function buildDeps(cfg: Config): AppDeps {
         handleInboundMessage(database, inbound, {
           getExchangeRates: () => exchangeRates.get(),
           engineOptions: { allowSampleProducts: cfg.allowSampleProducts },
+          trackingBaseUrl: cfg.publicBaseUrl,
         }),
       logger,
       trackBackground: (task) => {

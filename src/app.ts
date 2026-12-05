@@ -5,6 +5,8 @@ import { receiveNotification, verifySubscription, type WhatsAppWebhookDeps } fro
 export interface AppDeps {
   /** When absent, the WhatsApp webhook routes respond 404. */
   whatsapp?: WhatsAppWebhookDeps;
+  /** Resolves /r/<item id> to its destination (and counts the click). When absent, /r/* responds 404. */
+  resolveClick?: (itemId: string, userAgent: string | undefined) => Promise<string | undefined>;
 }
 
 /** Meta's notifications are small; anything larger is rejected. */
@@ -65,6 +67,20 @@ async function route(req: IncomingMessage, res: ServerResponse, deps: AppDeps): 
   if (req.method === "GET" && (url.pathname === PRIVACY_PATH || url.pathname === DATA_DELETION_PATH)) {
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
     res.end(url.pathname === PRIVACY_PATH ? PRIVACY_HTML : DATA_DELETION_HTML);
+    return;
+  }
+
+  if (req.method === "GET" && url.pathname.startsWith("/r/") && deps.resolveClick) {
+    const itemId = url.pathname.slice(3);
+    const ua = req.headers["user-agent"];
+    const target = await deps.resolveClick(itemId, typeof ua === "string" ? ua : undefined);
+    if (!target) {
+      sendText(res, 404, "not found");
+      return;
+    }
+    // 302 + no-store: every click must reach us, never a cached redirect.
+    res.writeHead(302, { Location: target, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" });
+    res.end();
     return;
   }
 

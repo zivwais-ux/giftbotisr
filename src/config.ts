@@ -20,6 +20,8 @@ export interface Config {
   whatsapp: WhatsAppConfig | undefined;
   /** Serve ⚠️ sample products to users. For test environments only; refused in production. */
   allowSampleProducts: boolean;
+  /** Public https origin of this server (no trailing slash), used for click-tracking links. Undefined = direct links. */
+  publicBaseUrl: string | undefined;
 }
 
 /** Latest Graph API version confirmed at the time of writing (v26.0, July 2026). Override via env. */
@@ -62,7 +64,14 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     throw new Error("ALLOW_SAMPLE_PRODUCTS=true is not allowed with NODE_ENV=production");
   }
 
-  return { port, nodeEnv, databaseUrl, whatsapp: loadWhatsAppConfig(env), allowSampleProducts };
+  return {
+    port,
+    nodeEnv,
+    databaseUrl,
+    whatsapp: loadWhatsAppConfig(env),
+    allowSampleProducts,
+    publicBaseUrl: loadPublicBaseUrl(env),
+  };
 }
 
 /** WhatsApp settings are all-or-nothing: a partial setup is a mistake worth failing loudly on. */
@@ -128,4 +137,17 @@ export function loadDotEnv(path = ".env"): void {
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
   }
+}
+
+/** PUBLIC_BASE_URL, else the domain Railway assigns (RAILWAY_PUBLIC_DOMAIN). Always https, no trailing slash. */
+function loadPublicBaseUrl(env: NodeJS.ProcessEnv): string | undefined {
+  const explicit = env.PUBLIC_BASE_URL?.trim();
+  if (explicit) {
+    if (!/^https:\/\/[^\s/]+$/.test(explicit.replace(/\/+$/, ""))) {
+      throw new Error("PUBLIC_BASE_URL must look like https://example.com (no path)");
+    }
+    return explicit.replace(/\/+$/, "");
+  }
+  const railway = env.RAILWAY_PUBLIC_DOMAIN?.trim();
+  return railway && /^[a-z0-9.-]+$/i.test(railway) ? `https://${railway}` : undefined;
 }
