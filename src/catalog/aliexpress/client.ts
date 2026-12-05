@@ -119,7 +119,14 @@ export interface QueryPlanEntry {
 }
 
 /** Words that mark a result as not a gift for most people (fan merchandise, costumes, seasonal items). Matched in titles. */
-export const DEFAULT_EXCLUDE_WORDS = ["halloween", "cosplay", "anime", "deepspace", "pumpkin", "costume", "adult toy"];
+export const DEFAULT_EXCLUDE_WORDS = [
+  // seasonal / not relevant in Israel
+  "halloween", "pumpkin", "costume", "christmas", "xmas", "santa", "snowman",
+  // licensed characters and fan merchandise
+  "cosplay", "anime", "deepspace", "scooby", "disney", "pokemon", "naruto", "marvel", "sanrio", "hello kitty", "genshin",
+  // not a gift for most people
+  "gothic", "skull", "beer", "adult toy",
+];
 
 /** The price/keyword rules applied to results, independent of what the API honoured. */
 export function passesFilters(p: AliExpressProduct, entry: QueryPlanEntry): boolean {

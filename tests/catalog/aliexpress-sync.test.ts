@@ -1,3 +1,6 @@
+import { mkdtemp, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { readSyncSettings, runAliExpressSync } from "../../src/catalog/aliexpress/sync.js";
 import type { Logger } from "../../src/logger.js";
@@ -43,19 +46,34 @@ describe("AliExpress sync settings", () => {
   });
 });
 
+/** A pending (unapproved) store, so these tests do not depend on the committed store's approval state. */
+async function pendingStorePath(): Promise<string> {
+  const dir = await mkdtemp(join(tmpdir(), "ae-store-"));
+  const path = join(dir, "store.json");
+  await writeFile(
+    path,
+    JSON.stringify({
+      slug: "aliexpress", name: "AliExpress", country: "CN", currency: "USD", websiteUrl: "https://www.aliexpress.com",
+      dataSource: "aliexpress-affiliate-api", terms: { approvalStatus: "pending" }, defaults: { shipsTo: ["IL"] },
+    }),
+  );
+  return path;
+}
+
 describe("AliExpress sync run", () => {
   it("dry run reports but writes nothing; apply stores hidden (unapproved) products; secrets never logged", async () => {
     const db = await createTestDatabase();
     const settings = readSyncSettings({ ...ENV, ALIEXPRESS_SYNC: "dry" })!;
 
     const dry = logs();
-    await runAliExpressSync(db, settings, dry.logger, { fetchFn: async () => ok(API(3)) });
+    const storePath = await pendingStorePath();
+    await runAliExpressSync(db, settings, dry.logger, { storePath, fetchFn: async () => ok(API(3)) });
     expect(dry.out.find((l) => l.event === "aliexpress.import")?.f).toMatchObject({ mode: "dry", valid: 3, invalid: 0, store_approved: false });
     const none = await db.query<{ n: string }>("select count(*) as n from public.products");
     expect(Number(none.rows[0]!.n)).toBe(0);
 
     const applied = logs();
-    await runAliExpressSync(db, { ...settings, mode: "apply" }, applied.logger, { fetchFn: async () => ok(API(3)) });
+    await runAliExpressSync(db, { ...settings, mode: "apply" }, applied.logger, { storePath, fetchFn: async () => ok(API(3)) });
     const stored = await db.query<{ n: string }>("select count(*) as n from public.products");
     expect(Number(stored.rows[0]!.n)).toBe(3);
 
@@ -68,6 +86,7 @@ describe("AliExpress sync run", () => {
     const l = logs();
     const settings = readSyncSettings({ ...ENV, ALIEXPRESS_SYNC: "dry" })!;
     await runAliExpressSync(db, settings, l.logger, {
+      storePath: await pendingStorePath(),
       fetchFn: async () => ok({ error_response: { code: 29, msg: "Invalid app Key" } }),
     });
     const fetched = l.out.find((x) => x.event === "aliexpress.fetched");

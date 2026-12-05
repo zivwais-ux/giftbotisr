@@ -106,9 +106,13 @@ describe("AliExpress → catalog rows", () => {
     });
   });
 
-  it("the store starts unapproved, so nothing reaches users before the terms are reviewed", async () => {
+  it("the store config is valid, and an approved store records who decided and when", async () => {
     const store = await loadStoreConfig("catalog/stores/aliexpress.json");
-    expect(store.terms.approvalStatus).toBe("pending");
+    if (store.terms.approvalStatus === "approved") {
+      expect(store.terms.reviewedAt).toBeTruthy();
+      expect(store.terms.allowsMessagingLinks).toBe(true);
+      expect(store.terms.notes ?? "").toMatch(/OWNER DECISION/);
+    }
   });
 
   it("collects across queries, dedupes by product id, and keeps going after a failed query", async () => {
