@@ -10,7 +10,14 @@ Set in Railway (service `giftbot`) or a local `.env`:
 - `ALIEXPRESS_APP_KEY`, `ALIEXPRESS_APP_SECRET` — from the AliExpress Open Platform app.
 - `ALIEXPRESS_TRACKING_ID` — from the affiliate portal.
 
-## First run
+## First run on Railway (recommended)
+Set the three credentials plus `ALIEXPRESS_SYNC=dry`, then deploy. The release step calls the API and logs
+`aliexpress.fetched`, `aliexpress.sample` and `aliexpress.import` (counts and a few sample products, never credentials);
+nothing is written. A failure is logged as `aliexpress.sync_failed` and never blocks the deploy. When the report looks
+right, set `ALIEXPRESS_SYNC=apply` (products are stored but hidden until the store is approved), and remove the variable
+to stop syncing.
+
+## First run from a computer with database access
 1. Dry run (writes nothing): `npm run catalog:aliexpress`
    It calls the API for every query in `catalog/aliexpress-queries.json`, validates each product with the same rules as
    CSV imports, and prints a report. Check the product count, prices/currency and that `promotion_link` values arrive.

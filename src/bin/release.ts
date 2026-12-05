@@ -7,6 +7,7 @@
  * setting such as WhatsApp must not block database migrations. The server itself validates the
  * full configuration at startup and reports exactly which value is wrong.
  */
+import { readSyncSettings, runAliExpressSync } from "../catalog/aliexpress/sync.js";
 import { runCatalogManifest } from "../catalog/manifest.js";
 import { loadDotEnv } from "../config.js";
 import { seedSampleCatalog } from "../data/seed-sample.js";
@@ -48,6 +49,8 @@ try {
   const applied = await applyMigrations(db);
   logger.log("info", "release.migrations", { applied });
   await runCatalogManifest(db, "catalog/imports.json", logger);
+  const aliexpress = readSyncSettings(process.env);
+  if (aliexpress) await runAliExpressSync(db, aliexpress, logger);
   if (process.env.SEED_SAMPLE_DATA?.trim().toLowerCase() === "true") {
     if (process.env.NODE_ENV === "production") throw new Error("SEED_SAMPLE_DATA=true is not allowed with NODE_ENV=production");
     const ids = await seedSampleCatalog(db);
