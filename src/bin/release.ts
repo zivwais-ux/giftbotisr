@@ -21,8 +21,30 @@ if (!databaseUrl || !/^postgres(ql)?:\/\//.test(databaseUrl)) {
   process.exit(1);
 }
 
+/** pg's connection errors (AggregateError) often have an empty message; describe them usefully. */
+function describeError(err: unknown): string {
+  const e = err as { message?: string; code?: string; name?: string; errors?: { code?: string; message?: string }[] };
+  const inner = e.errors?.map((x) => x.code ?? x.message).filter(Boolean).join(",");
+  return [e.name, e.code, e.message, inner].filter(Boolean).join(" | ") || String(err);
+}
+
+/** A database that was asleep (Railway app sleeping) needs a few seconds to accept connections. */
+async function waitForDatabase(database: ReturnType<typeof createPgDatabase>, attempts = 10, delayMs = 3000): Promise<void> {
+  for (let i = 1; ; i++) {
+    try {
+      await database.query("select 1");
+      return;
+    } catch (err) {
+      if (i >= attempts) throw err;
+      logger.log("warn", "release.waiting_for_database", { attempt: i, reason: describeError(err) });
+      await new Promise((r) => setTimeout(r, delayMs));
+    }
+  }
+}
+
 const db = createPgDatabase(databaseUrl);
 try {
+  await waitForDatabase(db);
   const applied = await applyMigrations(db);
   logger.log("info", "release.migrations", { applied });
   await runCatalogManifest(db, "catalog/imports.json", logger);
@@ -32,7 +54,7 @@ try {
     logger.log("info", "release.sample_data_seeded", { products: ids.size });
   }
 } catch (err) {
-  logger.log("error", "release.failed", { error: (err as Error).message });
+  logger.log("error", "release.failed", { error: describeError(err) });
   process.exitCode = 1;
 } finally {
   await db.close();
