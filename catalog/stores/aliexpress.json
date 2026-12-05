@@ -1,0 +1,23 @@
+{
+  "slug": "aliexpress",
+  "name": "AliExpress",
+  "country": "CN",
+  "currency": "USD",
+  "websiteUrl": "https://www.aliexpress.com",
+  "dataSource": "aliexpress-affiliate-api",
+  "network": "aliexpress-affiliate",
+  "terms": {
+    "approvalStatus": "pending",
+    "allowsMessagingLinks": null,
+    "allowsProductImages": null,
+    "requiresAffiliateDisclosure": true,
+    "termsUrl": null,
+    "notes": "NOT REVIEWED. API access requested (pending). Before approving: read the AliExpress affiliate advertising rules and record whether links may be shared in WhatsApp/messaging, image usage, and disclosure. Delivery times unknown (typically weeks) and intentionally not set.",
+    "reviewedAt": null
+  },
+  "defaults": {
+    "shipsTo": ["IL"],
+    "occasions": ["any"],
+    "recipients": ["any"]
+  }
+}

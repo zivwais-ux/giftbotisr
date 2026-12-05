@@ -16,7 +16,8 @@
     "demo": "tsx scripts/demo.ts",
     "db:migrate": "tsx scripts/db-migrate.ts",
     "db:seed-sample": "tsx scripts/db-seed-sample.ts",
-    "catalog:import": "tsx scripts/catalog-import.ts"
+    "catalog:import": "tsx scripts/catalog-import.ts",
+    "catalog:aliexpress": "tsx scripts/aliexpress-sync.ts"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.8",

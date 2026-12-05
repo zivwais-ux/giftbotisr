@@ -1,0 +1,10 @@
+[
+  { "keywords": "coffee gift set", "interests": ["coffee"], "occasions": ["birthday", "housewarming", "thank_you"], "limit": 20 },
+  { "keywords": "kitchen gadgets", "interests": ["cooking"], "occasions": ["housewarming", "thank_you"], "limit": 20 },
+  { "keywords": "camping outdoor gear", "interests": ["hiking"], "occasions": ["birthday"], "limit": 20 },
+  { "keywords": "yoga fitness accessories", "interests": ["fitness"], "occasions": ["birthday"], "limit": 20 },
+  { "keywords": "board game puzzle", "interests": ["gaming"], "occasions": ["birthday", "holiday"], "limit": 20 },
+  { "keywords": "bluetooth speaker headphones", "interests": ["music"], "occasions": ["birthday"], "limit": 20 },
+  { "keywords": "plant pots gardening", "interests": ["gardening"], "occasions": ["housewarming"], "limit": 20 },
+  { "keywords": "photo frame album", "interests": ["photography"], "occasions": ["birthday", "anniversary"], "limit": 20 }
+]
